@@ -1,0 +1,24 @@
+cff-version: 1.2.0
+message: "If you use this work, please cite it as below."
+title: "Signed permutations by crossings, nestings and flag weak excedances"
+type: software
+authors:
+  - family-names: Ireland
+    given-names: Dylan
+version: 1.0.0
+date-released: 2026-12-24
+license: MIT
+abstract: >-
+  Corteel, Josuat-Verges and Kim proved a recurrence for the generating function of signed permutations by
+  flag weak excedances, negative entries and crossings, and asked whether their results can be generalized so
+  that nestings are counted too. This repository has a paper that proves such a generalization of the
+  recurrence, with the p,q-derivative, and derives from it a conjecture of Liao (2020) on signed sums over
+  all signed permutations. Two programs check the formulas for small n. Not peer reviewed. The programs are
+  under the MIT License. The paper and the text are under the Creative Commons Attribution 4.0 International
+  License (CC BY 4.0).
+keywords:
+  - signed permutation
+  - crossing
+  - nesting
+  - flag weak excedance
+  - derivative polynomial

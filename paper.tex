@@ -1,0 +1,535 @@
+% Signed permutations by crossings, nestings and flag weak excedances. Dylan Ireland, December 2026.
+% One file, the references are at the end. Compile with pdflatex, two runs.
+\documentclass[11pt,reqno]{amsart}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{booktabs}
+\usepackage{tikz}
+\usepackage{url}
+\usepackage[hidelinks]{hyperref}
+\hypersetup{pdftitle={Signed permutations by crossings, nestings and flag weak excedances}, pdfauthor={Dylan Ireland}}
+
+\setlength{\textwidth}{6.5in}
+\setlength{\textheight}{9.3in}
+\calclayout
+\raggedbottom
+\setlength{\emergencystretch}{1em}
+
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{definition}
+\newtheorem{remark}[theorem]{Remark}
+
+\newcommand{\BB}{\mathcal B}
+\newcommand{\DD}{\mathcal D}
+\newcommand{\cro}{\operatorname{cro}}
+\newcommand{\nest}{\operatorname{nest}}
+\newcommand{\nega}{\operatorname{neg}}
+\newcommand{\wex}{\operatorname{wex}}
+\newcommand{\fwex}{\operatorname{fwex}}
+\newcommand{\inv}{\operatorname{inv}}
+\newcommand{\ii}{\mathrm i}
+\newcommand{\floor}[1]{\lfloor #1\rfloor}
+\newcommand{\ceil}[1]{\lceil #1\rceil}
+\newcommand{\file}[1]{\texttt{#1}}
+
+\title[Crossings and nestings of signed permutations]{Signed permutations by crossings, nestings and flag weak excedances}
+\author{Dylan Ireland}
+\date{December 2026}
+\subjclass[2020]{05A15, 05A05, 05A19, 05A30}
+\keywords{signed permutation, crossing, nesting, flag weak excedance, $p,q$-derivative, derivative polynomial}
+
+\begin{document}
+
+\begin{abstract}
+Corteel, Josuat-Verg\`es and Kim proved in 2013 that the generating function $B_n$ of the signed permutations of
+$1,\dots,n$ by flag weak excedances ($y$), negative entries ($t$) and crossings ($q$) satisfies
+$B_{n+1}=(y+t)D((1+yt)B_n)$, where $D$ is the $q$-derivative in $t$. Problem 4 of their paper asks whether their results
+can be generalized so that nestings are counted too. We show that the recurrence remains true with a further variable $p$
+for the nestings if $D$ is the $p,q$-derivative, and so does a symmetry of the coefficients that they had found. Their
+continued fraction has no such generalization with polynomial coefficients. As an application we prove a conjecture from
+the thesis of Liao (2020): signed sums over all signed permutations lead to $p,q$-analogues of the derivative polynomials
+of the squared secant. For $p=1$ this is a theorem of Eu, Fu, Hsu and Liao. The conjecture follows from the recurrence with
+$y^2=-1$. We also find the corresponding formulas for signed permutations without fixed points, for which no conjecture had
+been made. The proof reads the arc diagram of a signed permutation from right to left.
+\end{abstract}
+
+\maketitle
+
+\section{Introduction}
+
+\subsection{Crossings and nestings of signed permutations}
+
+A \emph{signed permutation} of $[n]=\{1,\dots,n\}$ is a word $\sigma=\sigma_1\sigma_2\cdots\sigma_n$ of integers such that
+$|\sigma_1|,\dots,|\sigma_n|$ is a permutation of $1,\dots,n$. We write $\bar a$ for $-a$. Let $\BB_n$ be the set of the
+$2^nn!$ signed permutations of $[n]$. For $\sigma\in\BB_n$ let $\wex(\sigma)$ be the number of all $i\in[n]$ with
+$\sigma_i\ge i$, and let $\nega(\sigma)$ be the number of all $i\in[n]$ with $\sigma_i<0$. The number of \emph{flag weak
+excedances} of $\sigma$ is $\fwex(\sigma)=2\wex(\sigma)+\nega(\sigma)$. A \emph{crossing} of $\sigma$ is a pair $(i,j)$ of
+elements of $[n]$ with
+\begin{equation}\label{eq:cro}
+  i<j\le\sigma_i<\sigma_j\quad\text{or}\quad -i<j\le-\sigma_i<\sigma_j\quad\text{or}\quad i>j>\sigma_i>\sigma_j,
+\end{equation}
+and a \emph{nesting} of $\sigma$ is a pair $(i,j)$ of elements of $[n]$ with
+\begin{equation}\label{eq:nest}
+  i<j\le\sigma_j<\sigma_i\quad\text{or}\quad -i<j\le\sigma_j<-\sigma_i\quad\text{or}\quad j>i>\sigma_i>\sigma_j.
+\end{equation}
+Their numbers are $\cro(\sigma)$ and $\nest(\sigma)$. For permutations without signs these notions are due to
+Corteel~\cite{Co}. Crossings of signed permutations were introduced by Corteel, Josuat-Verg\`es and Williams \cite{CJW}.
+Nestings of signed permutations were introduced by Hamdi \cite[Definition~2.3]{Ha}, who proved that crossings and nestings can
+be exchanged (see Remark~\ref{rem:pq}).
+
+For example, $\sigma=4\,\bar6\,3\,5\,1\,\bar2$, which is Example~1 of \cite{Ha}, has the crossings $(1,4)$, $(6,1)$,
+$(5,2)$, $(6,2)$ and the nestings $(1,3)$, $(2,1)$, $(2,3)$, $(2,4)$, $(5,6)$, and $\fwex(\sigma)=2\cdot3+2=8$. In the diagram
+of $\sigma$ in Figure~\ref{fig:arcs} the crossings are the pairs of curves that cross, and the nestings are the pairs of which one
+runs inside the other.
+
+This paper is about the polynomials
+\begin{equation}\label{eq:Bn}
+  B_n(y,t,p,q)=\sum_{\sigma\in\BB_n}y^{\fwex(\sigma)}\,t^{\nega(\sigma)}\,p^{\nest(\sigma)}\,q^{\cro(\sigma)}.
+\end{equation}
+For $h\ge1$ let $[h]=p^{h-1}+p^{h-2}q+\dots+q^{h-1}$ and $[h]!=[1][2]\cdots[h]$, and let $[0]=0$ and $[0]!=1$. Let $D$ be the
+$p,q$-derivative with respect to $t$. This is the linear map with $D\,t^h=[h]\,t^{h-1}$ for all $h\ge0$, or
+$(Df)(t)=(f(pt)-f(qt))/((p-q)t)$, where $y,p,q$ are constants. Let $U$ be the multiplication by $t$. For $p=1$ the
+polynomials $[h]$ are the usual $q$-integers, and $D$ is the $q$-derivative.
+
+\subsection{A problem of Corteel, Josuat-Verg\`es and Kim}
+
+The case $p=1$ was studied in \cite{CJK}. (The numbers of theorems in \cite{Co}, \cite{CJK}, \cite{CP} and \cite{EFHL} are
+those of the arXiv versions.) Theorem~1.7 of \cite{CJK} is the recurrence
+\begin{equation}\label{eq:rec1}
+  B_{n+1}(y,t,1,q)=(y+t)\,D\bigl((1+yt)\,B_n(y,t,1,q)\bigr).
+\end{equation}
+Theorem~1.3 there is a symmetry of the coefficients, and Theorem~1.8 writes $\sum_nB_n(y,t,1,q)z^n$ as a continued
+fraction whose coefficients are polynomials. For permutations without signs Corteel \cite[Proposition~1]{Co} had such a
+continued fraction with both variables $p$ and $q$. In Problem~4 of \cite[Section~8]{CJK} the authors recall this and ask
+whether their results can be generalized so that they take the nestings of Hamdi into account.
+
+\begin{theorem}\label{thm:main}
+We have $B_0(y,t,p,q)=1$, and for all $n\ge0$
+\begin{equation}\label{eq:rec}
+  B_{n+1}(y,t,p,q)=(y+t)\,D\bigl((1+yt)\,B_n(y,t,p,q)\bigr).
+\end{equation}
+Consequently, $B_n(y,t,p,q)=y(y+t)\,P_{n-1}(y,t,p,q)$ for all $n\ge1$, where
+\begin{equation}\label{eq:P}
+  P_m(y,t,p,q)=\bigl(D\,(y+(1+y^2)U+yU^2)\bigr)^m\,1\qquad(m\ge0).
+\end{equation}
+\end{theorem}
+
+For instance, $B_1=y(y+t)$ and $B_2=y(y+t)\bigl(1+y^2+(p+q)yt\bigr)$.
+
+\begin{corollary}\label{cor:sym}
+Let $n\ge1$. For $1\le k\le2n$ let $c_{n,k}(t,p,q)$ be the sum of
+$t^{\nega(\sigma)+\chi(\sigma)}\,p^{\nest(\sigma)}\,q^{\cro(\sigma)}$ over all $\sigma\in\BB_n$ with $\fwex(\sigma)=k$, where
+$\chi(\sigma)=1$ if $\sigma_1>0$ and $\chi(\sigma)=0$ if $\sigma_1<0$. Then $c_{n,k}(t,p,q)=c_{n,2n+1-k}(t,p,q)$.
+\end{corollary}
+
+So the answer to Problem~4 is yes for Theorem~1.7 of \cite{CJK}, with the $p,q$-derivative in the place of the
+$q$-derivative, and for Theorem~1.3, which is Corollary~\ref{cor:sym} with $p=1$. For the continued fraction of Theorem~1.8
+the answer is no: by Proposition~\ref{prop:cf} the series $\sum_nB_n(y,t,p,q)z^n$ has no expansion of this kind with
+polynomial coefficients. How nestings are read from the permutation tableaux of Theorem~1.1 was shown by Cho and Park
+\cite[Proposition~3.2]{CP}. We do not treat the other results of \cite{CJK}, for instance the description by descents and
+patterns (Theorem~1.9) and the explicit formula for $t=1$ (Theorem~1.10).
+
+\subsection{A conjecture of Liao}
+
+Josuat-Verg\`es \cite[Definition~2.2]{JV} introduced the polynomials $Q_n(t,q)=(D+UDU)^n\,1$ and $R_n(t,q)=(D+DU^2)^n\,1$,
+where $D$ is the $q$-derivative. For $q=1$ they are known as derivative polynomials: the $n$th derivatives of $\sec x$ and
+$\sec^2x$ are $Q_n(\tan x,1)\sec x$ and $R_n(\tan x,1)\sec^2x$. Eu, Fu, Hsu and Liao \cite{EFHL} found these polynomials in
+signed sums over all signed permutations. Now let $Q_n(t,p,q)$ and $R_n(t,p,q)$ be the polynomials that are defined by the
+same formulas with the $p,q$-derivative $D$. The following theorem was conjectured in Liao's thesis
+\cite[Chapter~6, Conjecture~1]{Li}.
+
+\begin{theorem}\label{thm:liao}
+For all $n\ge1$ we have, with $R_{n-1}=R_{n-1}(t,p,q)$,
+\begin{align}
+  \sum_{\sigma\in\BB_n}(-1)^{\floor{\fwex(\sigma)/2}}\,t^{\nega(\sigma)}p^{\nest(\sigma)}q^{\cro(\sigma)}
+    &=\begin{cases}(-1)^{n/2}\,(t+1)\,R_{n-1}&\text{if $n$ is even,}\\
+                   (-1)^{(n-1)/2}\,(t-1)\,R_{n-1}&\text{if $n$ is odd,}\end{cases}\label{eq:floor}\\
+  \sum_{\sigma\in\BB_n}(-1)^{\ceil{\fwex(\sigma)/2}}\,t^{\nega(\sigma)}p^{\nest(\sigma)}q^{\cro(\sigma)}
+    &=\begin{cases}(-1)^{n/2}\,(t-1)\,R_{n-1}&\text{if $n$ is even,}\\
+                   (-1)^{(n+1)/2}\,(t+1)\,R_{n-1}&\text{if $n$ is odd.}\end{cases}\label{eq:ceil}
+\end{align}
+\end{theorem}
+
+In the first formula of the conjecture as printed in \cite{Li}, and in its case $p=1$, Theorem~4.1.1 there, the words even and
+odd are exchanged. This is a misprint, because the exponents have to be integers. The case $p=1$ was proved, with the right
+parity, in \cite[Theorem~1.3]{EFHL}.
+
+Let $\BB_n^*$ be the set of all $\sigma\in\BB_n$ without fixed points, that is, with $\sigma_i\ne i$ for all $i\in[n]$. They are
+also called derangements of type $B$. Let $B_n^*(y,t,p,q)$ be the sum \eqref{eq:Bn} taken over $\BB_n^*$ only. For $p=1$ there
+is a signed sum over $\BB_n^*$ in \cite[Theorem~1.4]{EFHL}. For free $p$ no conjecture had been formulated, as Liao says after
+Conjecture~1 in \cite{Li}.
+
+\begin{theorem}\label{thm:der}
+For all $n\ge0$ we have
+\begin{equation}\label{eq:der}
+  B_n^*(y,t,p,q)=\bigl(y\,UDU+(1+qy^2)\,UD+y\,D\bigr)^n\,1
+\end{equation}
+and
+\begin{equation}\label{eq:dersum}
+  \sum_{\sigma\in\BB_n^*}\Bigl(-\frac1q\Bigr)^{\floor{\fwex(\sigma)/2}}t^{\nega(\sigma)}p^{\nest(\sigma)}q^{\cro(\sigma)}
+  =\Bigl(-\frac1q\Bigr)^{\floor{n/2}}Q_n(t,p,q).
+\end{equation}
+Formula \eqref{eq:dersum} is also true if both numbers $\fwex(\sigma)/2$ and $n/2$ are rounded up instead of down.
+\end{theorem}
+
+\subsection{What is new}
+
+Only the variable $p$ is new. For $p=1$ the recurrence \eqref{eq:rec} is \cite[Theorem~1.7]{CJK}, which is derived there from
+the Matrix Ansatz of \cite{CJW}. The diagrams of Section~\ref{sec:arcs} are the pignose diagrams of \cite[Section~3.1]{CJK}.
+Reading them from right to left leads, for $p=1$, to the walks of \cite[Section~6.2]{CJK}, where the weights are given
+without details. This goes back to a bijection of Foata and Zeilberger \cite{FZ}. We show that the same reading keeps track of
+the nestings too. For $t=0$ Theorem~\ref{thm:main} is a form of Corteel's continued fraction. The case $p=1$ of
+Theorem~\ref{thm:liao} and of \eqref{eq:dersum} was proved in \cite{EFHL} with sign-reversing involutions on weighted paths.
+Here both follow by setting $y^2=-1$ and $y^2=-1/q$ in a formula.
+
+The abstract of Hamdi's doctoral thesis \cite{HaT} announces a study of the link between noncommutative operators and
+crossings and nestings in type $B$. The thesis is not freely available, and we have not seen it.
+
+\section{The diagram of arcs}\label{sec:arcs}
+
+Let $\sigma\in\BB_n$. We represent every $j\in[n]$ by two vertices on a horizontal line, a left one $j^-$ and a right one
+$j^+$, in the order $1^-,1^+,2^-,2^+,\dots,n^-,n^+$ from left to right. To the left of $1^-$ there is a wall. For every
+$i\in[n]$ we draw a curve from $i^-$ to $|\sigma_i|^+$ (see Figure~\ref{fig:arcs}):
+\begin{itemize}
+\item if $\sigma_i\ge i$, an \emph{upper arc} from $i^-$ to $\sigma_i^+$, above the line;
+\item if $0<\sigma_i<i$, a \emph{lower arc} from $i^-$ to $\sigma_i^+$, below the line;
+\item if $\sigma_i<0$, a lower arc from $i^-$ to the wall and an upper arc from the wall to $|\sigma_i|^+$, which are connected
+behind the wall.
+\end{itemize}
+We call these the upper arc of $i$ and the lower arc of $i$.
+
+\begin{figure}[ht]
+\centering
+\begin{tikzpicture}[scale=1]
+  \draw[gray] (0,0) -- (9.6,0);
+  \draw[gray,very thick] (0,-2.3) -- (0,2.6);
+  \draw (1.3,0) arc[start angle=180,end angle=0,x radius=2.45,y radius=1.3];
+  \draw (4.3,0) arc[start angle=180,end angle=0,x radius=0.2,y radius=0.4];
+  \draw (5.8,0) arc[start angle=180,end angle=0,x radius=0.95,y radius=0.75];
+  \draw (7.3,0) arc[start angle=0,end angle=-180,x radius=2.8,y radius=1.2];
+  \draw (2.8,0) arc[start angle=0,end angle=-90,x radius=2.8,y radius=0.85];
+  \draw (0,2.3) arc[start angle=90,end angle=0,x radius=9.2,y radius=2.3];
+  \draw (8.8,0) arc[start angle=0,end angle=-90,x radius=8.8,y radius=2];
+  \draw (0,0.95) arc[start angle=90,end angle=0,x radius=3.2,y radius=0.95];
+  \draw[densely dashed] (0,-0.85) arc[start angle=270,end angle=90,x radius=0.9,y radius=1.575];
+  \draw[densely dashed] (0,-2) arc[start angle=270,end angle=90,x radius=0.9,y radius=1.475];
+  \foreach \x/\j in {1.5/1,3/2,4.5/3,6/4,7.5/5,9/6} {
+    \fill (\x-0.2,0) circle (1.4pt);
+    \fill (\x+0.2,0) circle (1.4pt);
+    \node at (\x,-0.28) {\footnotesize $\j$};
+  }
+\end{tikzpicture}
+\caption{The arcs of $\sigma=4\,\bar6\,3\,5\,1\,\bar2$, with the wall on the left. There are four points where two curves cross
+and five pairs of curves of which one runs inside the other.}\label{fig:arcs}
+\end{figure}
+
+At every vertex exactly one arc has an end. At $j^-$ this is the upper arc of $j$ if $\sigma_j\ge j$, and the lower arc of
+$j$ if $\sigma_j<j$. At $j^+$ it is an arc of the $i$ with $|\sigma_i|=j$, namely a lower arc if $0<\sigma_i<i$ and an upper
+arc otherwise.
+
+We read the vertices from right to left, in the order $n^+,n^-,\dots,2^+,2^-,1^+,1^-$. An arc is \emph{open} as long as its
+right end has been read and its left end has not. An arc that goes to the wall stays open. So at $j^+$ an upper arc opens or a
+lower arc closes, and at $j^-$ an upper arc closes or a lower arc opens. Hence the number of open upper arcs minus the number
+of open lower arcs grows by $1$ at $j^+$ and falls by $1$ at $j^-$, and the two numbers are equal whenever both vertices of a
+point have been read. We call this common number the \emph{height}. It is $0$ at the beginning and $\nega(\sigma)$ at the end,
+when only the arcs that go to the wall are open.
+
+\begin{lemma}\label{lem:weights}
+Every crossing and every nesting of $\sigma$ satisfies only one of the three conditions in \eqref{eq:cro} and
+\eqref{eq:nest}, respectively. The first two conditions imply $\sigma_j\ge j$, and the third one implies $\sigma_i<i$. Moreover:
+\begin{enumerate}
+\item[(a)] Let $\sigma_j\ge j$, so that the upper arc of $j$ closes at $j^-$. Let $m$ be the number of upper arcs that are open
+just before, and let the arc of $j$ be the $k$th of them when they are ordered from left to right by their right ends. Then
+exactly $k-1$ crossings $(i,j)$ and exactly $m-k$ nestings $(i,j)$ satisfy the first or the second condition.
+\item[(b)] Let $0<\sigma_i<i$, so that the lower arc of $i$ closes at $\sigma_i^+$. Let $m$ be the number of lower arcs that are
+open just before, and let the arc of $i$ be the $k$th of them when they are ordered from left to right by their right ends.
+Then exactly $k-1$ crossings $(i,j)$ and exactly $m-k$ nestings $(i,j)$ satisfy the third condition.
+\item[(c)] Let $b_1<\dots<b_r$ be the numbers $i$ with $\sigma_i<0$, and let $w$ be the permutation of $1,\dots,r$ whose
+letters are in the same relative order as $|\sigma_{b_1}|,\dots,|\sigma_{b_r}|$. Then exactly $\inv(w)$ crossings $(i,j)$ and
+exactly $r(r-1)/2-\inv(w)$ nestings $(i,j)$ with $\sigma_i<0$ satisfy the third condition. Here $\inv(w)$ is the number of
+inversions of $w$.
+\end{enumerate}
+So every crossing and every nesting of $\sigma$ is counted exactly once in \textup{(a)}, \textup{(b)} and \textup{(c)}.
+\end{lemma}
+
+\begin{proof}
+The first condition in \eqref{eq:cro} or \eqref{eq:nest} implies $\sigma_i>0$ and $\sigma_j\ge j$, the second one
+$\sigma_i<0$ and $\sigma_j\ge j$, and the third one $\sigma_j<j$ and $\sigma_i<i$. So no two of them can hold together.
+
+(a) Apart from the arc of $j$, the upper arcs that are open just before $j^-$ is read are those of the $i$ with
+$i<j\le\sigma_i$, and those of the $i$ with $\sigma_i<0$ and $j\le-\sigma_i$. Here $-i<j$ is always true, and
+$|\sigma_i|\ne\sigma_j$. If $|\sigma_i|<\sigma_j$, then $(i,j)$ satisfies the first or the second condition in
+\eqref{eq:cro}. If $|\sigma_i|>\sigma_j$, then it satisfies the first or the second condition in \eqref{eq:nest}. Conversely,
+each of these four conditions implies that $j\le|\sigma_i|$ and that $i<j$ or $\sigma_i<0$, so that the arc of $i$ is one of
+the arcs considered here.
+
+(b) Let $l=\sigma_i$. Apart from the arc of $i$, the lower arcs that are open just before $l^+$ is read are those of the $j$
+with $j>l>\sigma_j$. If $j<i$, then $i>j>\sigma_i>\sigma_j$, and if $j>i$, then $j>i>\sigma_i>\sigma_j$. Conversely, the third
+condition in \eqref{eq:cro} or \eqref{eq:nest} implies $j>\sigma_i>\sigma_j$.
+
+(c) If $\sigma_i<0$ and $(i,j)$ satisfies the third condition, then $\sigma_j<\sigma_i<0$. Conversely, let $\sigma_i$ and
+$\sigma_j$ be negative and $\sigma_j<\sigma_i$, that is, $|\sigma_i|<|\sigma_j|$. Then $(i,j)$ is a crossing if $i>j$ and a
+nesting if $i<j$. In the first case the two entries form an inversion of $w$, in the second case they do not.
+\end{proof}
+
+In (a) and (b) an open arc crosses the arc that closes if its right end lies further to the left, and it contains the arc that
+closes if its right end lies further to the right. Table~\ref{tab:reading} shows this for the example.
+
+\begin{table}[ht]
+\caption{The reading of $\sigma=4\,\bar6\,3\,5\,1\,\bar2$. The second and the third column list the right ends of the upper
+and the lower arcs that are open at some moment while the point is read. An underlined end belongs to an arc that closes. The
+weight is $y^2$ for every upper arc that closes, times $q$ for every number to the left of an underlined one, times $p$ for
+every number to its right. With the factor $(yt)^2q$ for the wall the product is $y^8t^2p^5q^4$.}\label{tab:reading}
+\begin{tabular}{cccrc}
+\toprule
+point & open above & open below & weight & height at the end\\
+\midrule
+6 & 6 & 6 & $1$ & 1\\
+5 & 5, 6 & 5, 6 & $1$ & 2\\
+4 & 4, \underline{5}, 6 & 5, 6 & $y^2pq$ & 2\\
+3 & \underline{3}, 4, 6 & 5, 6 & $y^2p^2$ & 2\\
+2 & 2, 4, 6 & 2, 5, 6 & $1$ & 3\\
+1 & 2, \underline{4}, 6 & 2, \underline{5}, 6 & $y^2pq\cdot pq$ & 2\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\section{Proof of the recurrence and of the symmetry}\label{sec:proof}
+
+The reading of a signed permutation is a sequence of choices. At $j^+$ a new upper arc opens or one of the open lower arcs
+closes, at $j^-$ a new lower arc opens or one of the open upper arcs closes, and at the end the open lower arcs are connected
+with the open upper arcs behind the wall by a bijection. Every sequence of such choices comes from exactly one
+$\sigma\in\BB_n$. Indeed, it connects every $i^-$ with exactly one vertex $l^+$, and every $l^+$ with exactly one $i^-$. We have
+to put $\sigma_i=-l$ if the connection passes the wall and $\sigma_i=l$ if it does not. An upper arc that closes at $i^-$ was
+opened at $l^+$ with $l\ge i$, and a lower arc that closes at $l^+$ was opened at $i^-$ with $i>l$. So the given arcs are the
+arcs of $\sigma$, and the reading of $\sigma$ consists of the given choices.
+
+If one of $m$ open arcs on the same side closes, then by Lemma~\ref{lem:weights} the $m$ possible choices contribute the
+factors $p^{m-k}q^{k-1}$ with $k=1,\dots,m$. Their sum is $[m]$. If $r$ arcs are open on either side at the end, then the $r!$
+bijections contribute
+\begin{equation}\label{eq:wall}
+  \sum_wp^{r(r-1)/2-\inv(w)}q^{\inv(w)}=[r]!,
+\end{equation}
+where $w$ runs through the permutations of $1,\dots,r$. To see this, build $w$ by inserting $1,2,\dots,r$ one after the other.
+If $l$ is placed so that $s$ smaller numbers are to its right, where $0\le s<l$, then this adds $s$ inversions and $l-1-s$
+other pairs, and the sum over $s$ is $[l]$.
+
+\begin{proof}[Proof of Theorem \ref{thm:main}]
+Let $K=\mathbb Z[y,p,q]$. Let $V$ be the free $K$-module with basis $v_0,v_1,v_2,\dots$ and $W$ the one with basis
+$w_1,w_2,\dots$, and put $w_0=0$. Here $v_h$ stands for the height $h$, and $w_m$ stands for the situation between $j^+$ and
+$j^-$ with $m$ open upper arcs and $m-1$ open lower arcs. The linear maps $\alpha\colon V\to W$ and $\beta\colon W\to V$ with
+\[
+  \alpha(v_h)=w_{h+1}+[h]\,w_h,\qquad\beta(w_m)=v_m+y^2[m]\,v_{m-1}
+\]
+describe the reading of $j^+$ and of $j^-$. Here $[h]$ is the sum of the weights of the $h$ lower arcs that can close at $j^+$,
+and $[m]$ is the same sum for the $m$ upper arcs that can close at $j^-$. The factor $y^2$ stands for the weak excedance $j$
+of $\sigma$ in the second case. What remains is a factor $yt$ for every negative entry, and the sum \eqref{eq:wall}. Therefore
+\begin{equation}\label{eq:walks}
+  B_n(y,t,p,q)=\sum_{r\ge0}(yt)^r\,[r]!\cdot\bigl(\text{coefficient of $v_r$ in $(\beta\alpha)^n(v_0)$}\bigr).
+\end{equation}
+Let $\varphi\colon V\to K[t]$ and $\psi\colon W\to K[t]$ be the linear maps with $\varphi(v_h)=(yt)^h[h]!$ and
+$\psi(w_m)=y^m[m]!\,t^{m-1}$. Then
+\begin{align*}
+  \psi(\alpha(v_h))&=y^{h+1}[h+1]!\,t^h+y^h[h]!\,[h]\,t^{h-1}=D\bigl((1+yt)\,\varphi(v_h)\bigr),\\
+  \varphi(\beta(w_m))&=y^m[m]!\,t^m+y^{m+1}[m]!\,t^{m-1}=(y+t)\,\psi(w_m).
+\end{align*}
+Hence $\varphi(\beta\alpha(v))=(y+t)D((1+yt)\varphi(v))$ for all $v\in V$. By \eqref{eq:walks} we have
+$B_n(y,t,p,q)=\varphi((\beta\alpha)^n(v_0))$, and $\varphi(v_0)=1$. This proves \eqref{eq:rec}.
+
+We can write \eqref{eq:rec} as $B_n(y,t,p,q)=\bigl((y+U)D(1+yU)\bigr)^n\,1$. For $n\ge1$ the right side is
+$(y+U)\bigl(D(1+yU)(y+U)\bigr)^{n-1}D(1+yU)\,1$. Here $D(1+yU)\,1=D(1+yt)=y$ and $(1+yU)(y+U)=y+(1+y^2)U+yU^2$. This gives
+$B_n(y,t,p,q)=y(y+t)P_{n-1}(y,t,p,q)$.
+\end{proof}
+
+Formula \eqref{eq:walks} is a sum over walks on $0,1,2,\dots$ that begin at $0$. A step from $h$ to $h+1$ has the weight $1$, a
+step from $h$ to $h$ has the weight $y^2[h+1]+[h]$, and a step from $h$ to $h-1$ has the weight $y^2[h]^2$.
+
+\begin{proof}[Proof of Corollary \ref{cor:sym}]
+The last vertex is $1^-$. At this vertex an upper arc closes if $\sigma_1>0$, and a lower arc opens if $\sigma_1<0$. In the
+formula for $\varphi(\beta(w_m))$ the first case is the summand $y\psi(w_m)$ and the second case is the summand
+$t\psi(w_m)$. Hence of the two summands of $B_n=(y+t)\cdot yP_{n-1}$ the first one, $y^2P_{n-1}$, is the sum over all $\sigma$
+with $\sigma_1>0$, and the second one, $ytP_{n-1}$, is the sum over all $\sigma$ with $\sigma_1<0$. It follows that
+\[
+  \sum_{k=1}^{2n}c_{n,k}(t,p,q)\,y^k=t\cdot y^2P_{n-1}+ytP_{n-1}=ty(1+y)\,P_{n-1}(y,t,p,q).
+\]
+We have $y+(1+y^2)U+yU^2=y^2\bigl(y^{-1}+(1+y^{-2})U+y^{-1}U^2\bigr)$, and therefore
+$P_{n-1}(y,t,p,q)=y^{2n-2}P_{n-1}(y^{-1},t,p,q)$. So the polynomial $f(y)=ty(1+y)P_{n-1}(y,t,p,q)$ satisfies
+$f(y)=y^{2n+1}f(y^{-1})$, and this is the claim.
+\end{proof}
+
+\section{Symmetry, length, continued fraction}
+
+\begin{remark}\label{rem:pq}
+The polynomials $[h]$ do not change if $p$ and $q$ are exchanged, and neither does $D$. So Theorem~\ref{thm:main} implies
+$B_n(y,t,p,q)=B_n(y,t,q,p)$. This is a theorem of Hamdi \cite[Theorem~2.4]{Ha}. For signed permutations without fixed points
+the symmetry fails. For example, $B_2^*(y,t,p,q)=y^2+yt+qy^3t+(p+q)y^2t^2$. The reason is that a fixed point can be part of a
+nesting, but never of a crossing.
+\end{remark}
+
+\begin{remark}\label{rem:length}
+Cho and Park \cite[Corollary~4.9]{CP} proved that the length of $\sigma$ in the Coxeter group $\BB_n$ is
+$\ell(\sigma)=2\nest(\sigma)+\cro(\sigma)+n-\wex(\sigma)$. So Theorem~\ref{thm:main} also determines the joint distribution of
+$\ell$, $\cro$, $\wex$ and $\nega$. For $p=q^2$, $y^2=1/q$ and $yt=1$ it has to give the classical formula
+$\sum_{\sigma\in\BB_n}q^{\ell(\sigma)}=\prod_{i=1}^n(1+q+\dots+q^{2i-1})$. This is a test of the theorem for which no crossings
+and nestings have to be counted.
+\end{remark}
+
+The continued fraction in \cite[Theorem~1.8]{CJK} has the form
+\begin{equation}\label{eq:jf}
+  \cfrac{1}{1-\gamma_0z-\cfrac{\lambda_1z^2}{1-\gamma_1z-\cfrac{\lambda_2z^2}{1-\gamma_2z-\cdots}}}
+\end{equation}
+with polynomials $\gamma_h$ and $\lambda_h$ in $y$, $t$ and $q$. The same is true for free $p$ if $t=0$, by
+\cite[Proposition~1]{Co}, and by Remark~\ref{rem:pq} it is true if $q=1$ and $p$ is free.
+
+\begin{proposition}\label{prop:cf}
+There are no polynomials $\gamma_h$ and $\lambda_h$ in $y,t,p,q$ with rational coefficients such that \eqref{eq:jf} is equal
+to $\sum_{n\ge0}B_n(y,t,p,q)z^n$.
+\end{proposition}
+
+\begin{proof}
+The expansion of \eqref{eq:jf} begins with
+$1+\gamma_0z+(\gamma_0^2+\lambda_1)z^2+(\gamma_0^3+2\gamma_0\lambda_1+\lambda_1\gamma_1)z^3$. So $\gamma_0=B_1$,
+$\lambda_1=B_2-B_1^2$ and $\lambda_1\gamma_1=B_3-2B_1B_2+B_1^3$. Let $b=y(y+t)$. By Theorem~\ref{thm:main} we have $B_1=b$,
+$B_2=bP_1$ and $B_3=bP_2$ with $P_1=1+y^2+(p+q)yt$. Hence $\lambda_1=b\,(1+(p+q-1)yt)$ and
+$(1+(p+q-1)yt)\,\gamma_1=P_2-2bP_1+b^2$. Suppose that $\gamma_1$ is a polynomial. The right side of the last equation has integer
+coefficients, and the first factor on its left side has integer coefficients and the constant term $1$. So $\gamma_1$ has integer
+coefficients too. Now let $y=2$, $p=3$ and $q=2$.
+Then $[2]=5$ and $[3]=19$, so that
+\[
+  P_1=D(2+5t+2t^2)=5+10t,\qquad P_2=D\bigl((2+5t+2t^2)(5+10t)\bigr)=45+300t+380t^2 .
+\]
+For $t=1$ we get $b=6$, $P_1=15$, $P_2=725$ and $9\gamma_1=725-180+36=581$, which is not a multiple of $9$. This is a
+contradiction.
+\end{proof}
+
+\section{Proof of Liao's conjecture}\label{sec:liao}
+
+\begin{proof}[Proof of Theorem \ref{thm:liao}]
+Let $t,p,q$ be real numbers and let $\ii$ be the imaginary unit. For $y=\ii$ the factor $1+y^2$ in \eqref{eq:P} is $0$, and
+$P_m(\ii,t,p,q)=(\ii D(1+U^2))^m\,1=\ii^mR_m(t,p,q)$. So Theorem~\ref{thm:main} gives for $n\ge1$
+\begin{equation}\label{eq:ati}
+  B_n(\ii,t,p,q)=\ii(\ii+t)\,\ii^{n-1}R_{n-1}(t,p,q)=\ii^n(t+\ii)\,R_{n-1}(t,p,q).
+\end{equation}
+For every integer $f$ the real part of $\ii^f$ plus the imaginary part of $\ii^f$ is $(-1)^{\floor{f/2}}$, and the real part
+minus the imaginary part is $(-1)^{\ceil{f/2}}$. Hence the left sides of \eqref{eq:floor} and \eqref{eq:ceil} are the sum and
+the difference of the real part and the imaginary part of \eqref{eq:ati}. For even $n$ we have
+$\ii^n(t+\ii)=(-1)^{n/2}(t+\ii)$, and for odd $n$ we have $\ii^n(t+\ii)=(-1)^{(n-1)/2}(\ii t-1)$. This gives the right sides.
+\end{proof}
+
+\section{Signed permutations without fixed points}\label{sec:der}
+
+\begin{proof}[Proof of Theorem \ref{thm:der}]
+If $\sigma_j=j$, then the upper arc that opens at $j^+$ closes at $j^-$. Its right end lies to the left of the right ends of
+all other open upper arcs. So this is the choice $k=1$ in Lemma~\ref{lem:weights}(a) with $m=h+1$, where $h$ is the height
+before $j^+$, and it has the weight $y^2p^h$. If this choice is forbidden, then $\beta\alpha$ has to be replaced by the map
+that sends $v_h$ to
+\[
+  \beta\alpha(v_h)-y^2p^hv_h=v_{h+1}+\bigl(y^2([h+1]-p^h)+[h]\bigr)v_h+y^2[h]^2v_{h-1}
+  =v_{h+1}+(1+qy^2)[h]\,v_h+y^2[h]^2v_{h-1},
+\]
+because $[h+1]=p^h+q[h]$. The map $\varphi$ sends the right side to
+\[
+  y^h[h]!\,\bigl(y[h+1]\,t^{h+1}+(1+qy^2)[h]\,t^h+y[h]\,t^{h-1}\bigr)=\bigl(y\,UDU+(1+qy^2)\,UD+y\,D\bigr)\varphi(v_h).
+\]
+As in the proof of Theorem~\ref{thm:main} this gives \eqref{eq:der}.
+
+For the second formula we calculate modulo $y^2+1/q$. Then every polynomial in $y$ can be written in exactly one way as
+$f_0+f_1y$, where $f_0$ and $f_1$ do not contain $y$. The middle term in \eqref{eq:der} vanishes, and
+\begin{equation}\label{eq:atq}
+  B_n^*(y,t,p,q)=\bigl(y\,(UDU+D)\bigr)^n\,1=y^nQ_n(t,p,q).
+\end{equation}
+We have $y^f=(-1/q)^{\floor{f/2}}$ for even $f$ and $y^f=(-1/q)^{\floor{f/2}}y$ for odd $f$. So for the left side of
+\eqref{eq:atq} the sum $f_0+f_1$ is the left side of \eqref{eq:dersum}, and for the right side of \eqref{eq:atq} it is the
+right side of \eqref{eq:dersum}. If we take $f_0-f_1/q$ instead, we get the formula with both numbers rounded up.
+\end{proof}
+
+\begin{corollary}\label{cor:D}
+Let $\DD_n$ be the set of all $\sigma\in\BB_n$ with an even number of negative entries, which is the Coxeter group of type $D$.
+Let $S_n$ be the sum of $(-1)^{\fwex(\sigma)/2}\,t^{\nega(\sigma)}p^{\nest(\sigma)}q^{\cro(\sigma)}$ over all $\sigma\in\DD_n$, and
+let $S_n^*$ be the sum of $(-1/q)^{\fwex(\sigma)/2}\,t^{\nega(\sigma)}p^{\nest(\sigma)}q^{\cro(\sigma)}$ over all
+$\sigma\in\DD_n\cap\BB_n^*$. If $n\ge2$ is even, then $S_n=(-1)^{n/2}\,t\,R_{n-1}(t,p,q)$ and $S_n^*=(-1/q)^{n/2}\,Q_n(t,p,q)$. If
+$n$ is odd, then $S_n=(-1)^{(n+1)/2}\,R_{n-1}(t,p,q)$ and $S_n^*=0$.
+\end{corollary}
+
+\begin{proof}
+Both operators $D+DU^2$ and $D+UDU$ turn even polynomials in $t$ into odd ones and odd ones into even ones. So $R_m$ and $Q_m$
+contain only powers $t^k$ with $k\equiv m$ modulo $2$. The claims are the parts of \eqref{eq:floor} and \eqref{eq:dersum}
+with even powers of $t$. For $p=1$ they are contained in Theorems~1.3 and~1.4 of \cite{EFHL}.
+\end{proof}
+
+\section{Programs}\label{sec:programs}
+
+Two programs accompany this paper as ancillary files. They are written in Python, need no other packages, run for a few
+seconds, and use exact arithmetic only. The program \file{verify.py} lists all signed permutations of $[n]$ for $n\le6$, counts
+crossings and nestings with the inequalities \eqref{eq:cro} and \eqref{eq:nest}, and compares the sums, as polynomials in
+$y,t,p,q$, with Theorems~\ref{thm:main}, \ref{thm:liao} and~\ref{thm:der} and Corollaries~\ref{cor:sym} and~\ref{cor:D}. It
+also checks the numbers in the proof of Proposition~\ref{prop:cf}. The program \file{second\_check.py} shares no code with it.
+It counts crossings and nestings in the diagram of arcs, runs through all sequences of choices of Section~\ref{sec:proof} for
+$n\le6$, and checks that every signed permutation occurs exactly once and with the right weight. It also checks
+Table~\ref{tab:reading}, Remark~\ref{rem:length}, and the formulas at several points $(y,t,p,q)$ for $n\le12$. No computation is
+used in the proofs.
+
+\section{Open questions}
+
+Eu, Fu, Hsu and Liao \cite[Theorem~1.8]{EFHL} describe $Q_n(t,q)$ and $R_n(t,q)$ by \emph{snakes}, that is, by signed
+permutations with $\sigma_1>\sigma_2<\sigma_3>\cdots$ and certain conditions at the ends, where the exponent of $t$ is the number
+of changes of sign and the exponent of $q$ comes from patterns. The coefficients of $Q_n(t,p,q)$ and $R_n(t,p,q)$ are nonnegative
+integers too. Is there a statistic on snakes for the variable $p$?
+
+Theorem~1.9 of \cite{CJK} describes $B_n(y,t,1,q)$ by descents and patterns. For permutations without signs, crossings and
+nestings correspond to the patterns $31$-$2$ and $2$-$31$ \cite[Theorem~1]{Co}. Is there a second pattern statistic for signed
+permutations that accounts for $p$?
+
+\subsection*{Acknowledgments}
+The proofs, the programs and the text were made with generative AI tools under the author's direction. The author takes
+full responsibility for the contents.
+
+\begin{thebibliography}{99}
+\raggedright
+
+\bibitem{CP}
+S. Cho and K. Park, Permutation statistics and weak Bruhat order in permutation tableaux of type $B$, \emph{European J.
+Combin.} \textbf{47} (2015), 23-39. \href{https://arxiv.org/abs/1412.6290}{arXiv:1412.6290}.
+
+\bibitem{Co}
+S. Corteel, Crossings and alignments of permutations, \emph{Adv. in Appl. Math.} \textbf{38} (2007), 149-163.
+\href{https://arxiv.org/abs/math/0601469}{arXiv:math/0601469}.
+
+\bibitem{CJK}
+S. Corteel, M. Josuat-Verg\`es, and J. S. Kim, Crossings of signed permutations and $q$-Eulerian numbers of type $B$,
+\emph{J. Comb.} \textbf{4} (2013), 191-228. Preprint with the title Combinatorics of the permutation tableaux of type $B$,
+\href{https://arxiv.org/abs/1203.0154}{arXiv:1203.0154}.
+
+\bibitem{CJW}
+S. Corteel, M. Josuat-Verg\`es, and L. K. Williams, The Matrix Ansatz, orthogonal polynomials, and permutations, \emph{Adv.
+in Appl. Math.} \textbf{46} (2011), 209-225. \href{https://arxiv.org/abs/1005.2696}{arXiv:1005.2696}.
+
+\bibitem{EFHL}
+S.-P. Eu, T.-S. Fu, H.-C. Hsu, and H.-C. Liao, Signed countings of types B and D permutations and $t,q$-Euler numbers,
+\emph{Adv. in Appl. Math.} \textbf{97} (2018), 1-26. \href{https://arxiv.org/abs/1708.05518}{arXiv:1708.05518}.
+
+\bibitem{FZ}
+D. Foata and D. Zeilberger, Denert's permutation statistic is indeed Euler-Mahonian, \emph{Stud. Appl. Math.} \textbf{83}
+(1990), 31-59. \href{https://doi.org/10.1002/sapm199083131}{doi:10.1002/sapm199083131}.
+
+\bibitem{Ha}
+A. Hamdi, Symmetric distribution of crossings and nestings in permutations of type $B$, \emph{Electron. J. Combin.}
+\textbf{18} (2011), no. 1, Paper 200. \href{https://doi.org/10.37236/687}{doi:10.37236/687}.
+
+\bibitem{HaT}
+A. Hamdi, \emph{Combinatoire des op\'erateurs non-commutatifs et polyn\^omes orthogonaux}, doctoral thesis, Universit\'e Lyon 1,
+2012. \url{https://theses.fr/2012LYO10142}.
+
+\bibitem{JV}
+M. Josuat-Verg\`es, Enumeration of snakes and cycle-alternating permutations, \emph{Australas. J. Combin.} \textbf{60}
+(2014), 279-305. \href{https://arxiv.org/abs/1011.0929}{arXiv:1011.0929}.
+
+\bibitem{Li}
+H.-C. Liao, \emph{Signed countings of type B and D permutations and $t,q$-Euler numbers}, master's thesis, National Taiwan
+Normal University, 2020. \href{https://arxiv.org/abs/2006.13688}{arXiv:2006.13688}.
+
+\end{thebibliography}
+
+\end{document}
