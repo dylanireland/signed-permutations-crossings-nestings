@@ -76,8 +76,8 @@ definition, and compares the sums with the formulas of the paper as polynomials 
     python3 second_check.py
 
 This also takes a few seconds and shares no code with the first program. It draws the curves as intervals, reads
-them from right to left with all possible choices, and compares the formulas at many numbers, up to n = 12. Both
-programs run on GitHub after every change. They cover only small cases. That the statements hold for every n
+them from right to left with all possible choices, and compares the formulas at many numbers, up to n = 12.
+They cover only small cases. That the statements hold for every n
 rests on the proof, which does not use them.
 
 ## Earlier work
